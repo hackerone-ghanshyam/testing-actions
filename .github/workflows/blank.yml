@@ -1,5 +1,5 @@
 
-name: Restricted Workflow
+name: Repository Detector
 
 on:
   workflow_dispatch:
@@ -8,34 +8,41 @@ permissions:
   contents: read
 
 jobs:
-  authorized-run:
+  detect-repository:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify authorized user
+      - name: Detect Repository Information
         env:
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
           ACTOR: ${{ github.actor }}
-          ALLOWED_USER: ${{ vars.ALLOWED_WORKFLOW_USER }}
-        shell: bash
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
         run: |
-          echo "Checking workflow authorization..."
+          echo "================================"
+          echo "     REPOSITORY INFORMATION"
+          echo "================================"
 
-          if [ -z "$ALLOWED_USER" ]; then
-            echo "ERROR: ALLOWED_WORKFLOW_USER variable is empty!"
-            echo "Please configure it in Repository Settings."
-            exit 1
-          fi
+          echo "Repository: $REPO"
+          echo "Owner: $OWNER"
+          echo "Branch: $BRANCH"
+          echo "Triggered By: $ACTOR"
+          echo "Event: $EVENT"
+          echo "Commit SHA: $SHA"
 
-          if [ "$ACTOR" != "$ALLOWED_USER" ]; then
-            echo "Unauthorized user!"
-            echo "Workflow execution denied."
-            exit 1
-          fi
+          echo "================================"
+          echo "Repository detection successful!"
+          echo "================================"
 
-          echo "Authorization successful!"
-          echo "Welcome, $ACTOR"
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Run workflow
+      - name: Confirm Repository Access
         run: |
-          echo "Authorized execution!"
-          echo "Workflow is running successfully."
+          echo "Current directory:"
+          pwd
+
+          echo "Repository files:"
+          ls -la
