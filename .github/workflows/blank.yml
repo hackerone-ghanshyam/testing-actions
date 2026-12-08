@@ -1,0 +1,26 @@
+
+name: Restricted Workflow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  authorized-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify authorized user
+        env:
+          ACTOR: ${{ github.actor }}
+          ALLOWED_USER: ${{ vars.hackerone-ghanshyam }}
+        run: |
+          if [ "$ACTOR" != "$ALLOWED_USER" ]; then
+            echo "Unauthorized user"
+            exit 1
+          fi
+
+      - name: Run workflow
+        run: echo "Authorized execution!"
