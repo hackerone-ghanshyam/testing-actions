@@ -22,7 +22,6 @@ jobs:
 
           if [ -z "$ALLOWED_USER" ]; then
             echo "ERROR: ALLOWED_WORKFLOW_USER variable is empty!"
-            echo "Please configure it in Repository Settings."
             exit 1
           fi
 
@@ -35,7 +34,37 @@ jobs:
           echo "Authorization successful!"
           echo "Welcome, $ACTOR"
 
-      - name: Run workflow
+      - name: Display Repository Information
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          EVENT: ${{ github.event_name }}
+          SERVER_URL: ${{ github.server_url }}
+        shell: bash
+        run: |
+          echo "=================================="
+          echo "       REPOSITORY DETAILS"
+          echo "=================================="
+
+          echo "Repository: $REPOSITORY"
+          echo "Repository Name: $REPOSITORY_NAME"
+          echo "Owner: $OWNER"
+          echo "Owner ID: $OWNER_ID"
+          echo "Branch: $BRANCH"
+          echo "Commit SHA: $COMMIT_SHA"
+          echo "Triggered By: $ACTOR"
+          echo "Event: $EVENT"
+          echo "Repository URL: $SERVER_URL/$REPOSITORY"
+
+          echo "=================================="
+
+      - name: Run Workflow
         run: |
           echo "Authorized execution!"
+          echo "Repository verification completed."
           echo "Workflow is running successfully."
