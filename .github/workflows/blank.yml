@@ -12,28 +12,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify authorized user
-        env:
-          ACTOR: ${{ github.actor }}
-          ALLOWED_USER: ${{ vars.ALLOWED_WORKFLOW_USER }}
-        shell: bash
-        run: |
-          echo "Checking workflow authorization..."
-
-          if [ -z "$ALLOWED_USER" ]; then
-            echo "ERROR: ALLOWED_WORKFLOW_USER variable is empty!"
-            exit 1
-          fi
-
-          if [ "$ACTOR" != "$ALLOWED_USER" ]; then
-            echo "Unauthorized user!"
-            echo "Workflow execution denied."
-            exit 1
-          fi
-
-          echo "Authorization successful!"
-          echo "Welcome, $ACTOR"
-
       - name: Display Repository Information
         env:
           REPOSITORY: ${{ github.repository }}
@@ -45,7 +23,6 @@ jobs:
           ACTOR: ${{ github.actor }}
           EVENT: ${{ github.event_name }}
           SERVER_URL: ${{ github.server_url }}
-        shell: bash
         run: |
           echo "=================================="
           echo "       REPOSITORY DETAILS"
@@ -63,8 +40,29 @@ jobs:
 
           echo "=================================="
 
+      - name: Verify Authorized User
+        env:
+          ACTOR: ${{ github.actor }}
+          ALLOWED_USER: ${{ vars.ALLOWED_WORKFLOW_USER }}
+        shell: bash
+        run: |
+          echo "Checking workflow authorization..."
+
+          if [ -z "$ALLOWED_USER" ]; then
+            echo "ERROR: Authorized user variable is empty!"
+            exit 1
+          fi
+
+          if [ "$ACTOR" != "$ALLOWED_USER" ]; then
+            echo "Unauthorized user!"
+            echo "Workflow execution denied."
+            exit 1
+          fi
+
+          echo "Authorization successful!"
+          echo "Welcome, $ACTOR"
+
       - name: Run Workflow
         run: |
           echo "Authorized execution!"
-          echo "Repository verification completed."
           echo "Workflow is running successfully."
