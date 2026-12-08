@@ -1,5 +1,5 @@
 
-name: Restricted Workflow
+name: GitHub Actions System Diagnostics
 
 on:
   workflow_dispatch:
@@ -8,61 +8,119 @@ permissions:
   contents: read
 
 jobs:
-  authorized-run:
+  system-information:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Display Repository Information
-        env:
-          REPOSITORY: ${{ github.repository }}
-          REPOSITORY_NAME: ${{ github.event.repository.name }}
-          OWNER: ${{ github.repository_owner }}
-          OWNER_ID: ${{ github.repository_owner_id }}
-          BRANCH: ${{ github.ref_name }}
-          COMMIT_SHA: ${{ github.sha }}
-          ACTOR: ${{ github.actor }}
-          EVENT: ${{ github.event_name }}
-          SERVER_URL: ${{ github.server_url }}
-        run: |
-          echo "=================================="
-          echo "       REPOSITORY DETAILS"
-          echo "=================================="
-
-          echo "Repository: $REPOSITORY"
-          echo "Repository Name: $REPOSITORY_NAME"
-          echo "Owner: $OWNER"
-          echo "Owner ID: $OWNER_ID"
-          echo "Branch: $BRANCH"
-          echo "Commit SHA: $COMMIT_SHA"
-          echo "Triggered By: $ACTOR"
-          echo "Event: $EVENT"
-          echo "Repository URL: $SERVER_URL/$REPOSITORY"
-
-          echo "=================================="
-
-      - name: Verify Authorized User
-        env:
-          ACTOR: ${{ github.actor }}
-          ALLOWED_USER: ${{ vars.ALLOWED_WORKFLOW_USER }}
+      - name: Runner Information
         shell: bash
         run: |
-          echo "Checking workflow authorization..."
+          echo "======================================"
+          echo "       GITHUB ACTIONS RUNNER"
+          echo "======================================"
 
-          if [ -z "$ALLOWED_USER" ]; then
-            echo "ERROR: Authorized user variable is empty!"
-            exit 1
-          fi
+          echo "Runner Name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner Architecture: $RUNNER_ARCH"
+          echo "GitHub Workspace: $GITHUB_WORKSPACE"
+          echo "Workflow: $GITHUB_WORKFLOW"
+          echo "Job: $GITHUB_JOB"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Triggered By: $GITHUB_ACTOR"
 
-          if [ "$ACTOR" != "$ALLOWED_USER" ]; then
-            echo "Unauthorized user!"
-            echo "Workflow execution denied."
-            exit 1
-          fi
-
-          echo "Authorization successful!"
-          echo "Welcome, $ACTOR"
-
-      - name: Run Workflow
+      - name: Operating System Details
+        shell: bash
         run: |
-          echo "Authorized execution!"
-          echo "Workflow is running successfully."
+          echo "======================================"
+          echo "       OPERATING SYSTEM"
+          echo "======================================"
+
+          uname -a
+          cat /etc/os-release
+          echo "Kernel:"
+          uname -r
+
+      - name: CPU Information
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       CPU INFORMATION"
+          echo "======================================"
+
+          lscpu
+          echo "CPU Cores:"
+          nproc
+
+      - name: Memory Information
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       MEMORY INFORMATION"
+          echo "======================================"
+
+          free -h
+
+      - name: Disk Information
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       DISK INFORMATION"
+          echo "======================================"
+
+          df -h
+          echo "Block Devices:"
+          lsblk
+
+      - name: Programming Languages
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       RUNTIMES"
+          echo "======================================"
+
+          python3 --version || true
+          node --version || true
+          npm --version || true
+          java -version 2>&1 || true
+          git --version
+
+      - name: Docker Information
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       DOCKER INFORMATION"
+          echo "======================================"
+
+          if command -v docker >/dev/null 2>&1; then
+            docker --version
+            docker info 2>/dev/null || true
+          else
+            echo "Docker is not installed"
+          fi
+
+      - name: Network Information
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       NETWORK INFORMATION"
+          echo "======================================"
+
+          hostname
+          ip -brief address 2>/dev/null || true
+          ip route 2>/dev/null || true
+
+      - name: Installed Packages
+        shell: bash
+        run: |
+          echo "======================================"
+          echo "       INSTALLED PACKAGES"
+          echo "======================================"
+
+          dpkg-query -W -f='${binary:Package} ${Version}\n' \
+            2>/dev/null | head -50 || true
+
+      - name: Diagnostics Completed
+        run: |
+          echo "======================================"
+          echo " ALL SYSTEM CHECKS COMPLETED"
+          echo "======================================"
