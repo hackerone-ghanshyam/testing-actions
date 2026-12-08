@@ -15,7 +15,7 @@ jobs:
       - name: Verify authorized user
         env:
           ACTOR: ${{ github.actor }}
-          ALLOWED_USER: ${{ vars.hackerone-ghanshyam }}
+          ALLOWED_USER: ${{ vars.ALLOWED_WORKFLOW_USER }}
         run: |
           if [ "$ACTOR" != "$ALLOWED_USER" ]; then
             echo "Unauthorized user"
